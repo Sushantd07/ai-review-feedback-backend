@@ -4,6 +4,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
 
+const fetch = require('node-fetch');
 const Review = require('./models/Review');
 const { getFeedbackPrompt } = require('./prompts/feedbackPrompt');
 
@@ -36,8 +37,17 @@ mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('MongoDB connected'))
   .catch(err => console.error('MongoDB connection error:', err));
 
+const getCleanKey = () => {
+  const key = process.env.OPENROUTER_API_KEY;
+  if (!key) return '';
+  // Remove quotes and whitespace
+  return key.replace(/^["']|["']$/g, '').trim();
+};
+
 async function generateAIResponse(rating, reviewText) {
-  if (!process.env.OPENROUTER_API_KEY) {
+  const apiKey = getCleanKey();
+
+  if (!apiKey) {
     console.error("Missing OPENROUTER_API_KEY environment variable");
     return {
       userResponse: "AI service temporarily unavailable.",
@@ -60,13 +70,14 @@ async function generateAIResponse(rating, reviewText) {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY ? process.env.OPENROUTER_API_KEY.trim() : ''}`,
+        "Authorization": `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://feedbackloop-ai.netlify.app", // Required by OpenRouter for ranking
-        "X-Title": "FeedbackLoop AI" // Optional
+        "Referer": "https://feedbackloop-ai.netlify.app", // Standard Referer
+        "HTTP-Referer": "https://feedbackloop-ai.netlify.app", // OpenRouter specific
+        "X-Title": "FeedbackLoop AI"
       },
       body: JSON.stringify({
-        "model": "google/gemini-2.0-flash-001",
+        "model": "google/gemini-flash-1.5",
         "messages": [
           {
             "role": "user",
@@ -139,16 +150,19 @@ app.get('/api/reviews', async (req, res) => {
   }
 });
 
-// Temporary Debug Endpoint (Restored for Verification)
+// Temporary Debug Endpoint (Updated)
 app.get('/api/debug-config', (req, res) => {
-  const key = process.env.OPENROUTER_API_KEY;
+  const rawKey = process.env.OPENROUTER_API_KEY;
+  const cleanKey = getCleanKey();
+
   res.json({
     status: 'ok',
-    hasKey: !!key,
-    keyStart: key ? key.substring(0, 8) + '...' : 'MISSING',
-    keyLength: key ? key.length : 0,
-    envPort: process.env.PORT,
-    mongoConnected: mongoose.connection.readyState === 1
+    hasKey: !!rawKey,
+    rawLength: rawKey ? rawKey.length : 0,
+    cleanLength: cleanKey ? cleanKey.length : 0,
+    firstCharRaw: rawKey ? rawKey[0] : 'N/A',
+    lastCharRaw: rawKey ? rawKey[rawKey.length - 1] : 'N/A',
+    isCleanDifferent: rawKey !== cleanKey // WILL BE TRUE IF QUOTES WERE REMOVED
   });
 });
 
