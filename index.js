@@ -37,13 +37,16 @@ mongoose.connect(process.env.MONGO_URI)
 
 async function generateAIResponse(rating, reviewText) {
   if (!process.env.OPENROUTER_API_KEY) {
-    console.error("Missing OPENROUTER_API_KEY");
+    console.error("Missing OPENROUTER_API_KEY environment variable");
     return {
       userResponse: "AI service temporarily unavailable.",
       adminSummary: "Missing API Key configuration",
       adminAction: "Check server environment variables"
     };
   }
+
+  // Debug: Confirm prompt generation and API readiness
+  console.log("Generating AI response for rating:", rating);
 
   if (!reviewText || reviewText.trim().length === 0) {
     return {
@@ -55,12 +58,15 @@ async function generateAIResponse(rating, reviewText) {
 
   try {
     const prompt = getFeedbackPrompt(rating, reviewText);
+    console.log("Sending request to OpenRouter...");
 
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "HTTP-Referer": "https://feedbackloop-ai.netlify.app/", // Required by OpenRouter for ranking
+        "X-Title": "FeedbackLoop AI" // Optional
       },
       body: JSON.stringify({
         "model": "google/gemini-2.0-flash-001",
@@ -73,6 +79,12 @@ async function generateAIResponse(rating, reviewText) {
         "response_format": { "type": "json_object" }
       })
     });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("OpenRouter Response Error:", response.status, errorText);
+      throw new Error(`OpenRouter API refused request: ${response.status}`);
+    }
 
     const data = await response.json();
 
