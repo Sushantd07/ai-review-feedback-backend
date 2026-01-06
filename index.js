@@ -139,6 +139,19 @@ app.get('/api/reviews', async (req, res) => {
   }
 });
 
+// Temporary Debug Endpoint (Restored for Verification)
+app.get('/api/debug-config', (req, res) => {
+  const key = process.env.OPENROUTER_API_KEY;
+  res.json({
+    status: 'ok',
+    hasKey: !!key,
+    keyStart: key ? key.substring(0, 8) + '...' : 'MISSING',
+    keyLength: key ? key.length : 0,
+    envPort: process.env.PORT,
+    mongoConnected: mongoose.connection.readyState === 1
+  });
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
