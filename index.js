@@ -46,9 +46,6 @@ async function generateAIResponse(rating, reviewText) {
     };
   }
 
-  // Debug: Confirm prompt generation and API readiness
-  console.log("Generating AI response for rating:", rating);
-
   if (!reviewText || reviewText.trim().length === 0) {
     return {
       userResponse: "Thank you for your rating. If you have a moment, we'd love to hear more details about your experience.",
@@ -59,7 +56,6 @@ async function generateAIResponse(rating, reviewText) {
 
   try {
     const prompt = getFeedbackPrompt(rating, reviewText);
-    console.log("Sending request to OpenRouter...");
 
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
@@ -141,19 +137,6 @@ app.get('/api/reviews', async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: 'Server error' });
   }
-});
-
-// Temporary Debug Endpoint
-app.get('/api/debug-config', (req, res) => {
-  const key = process.env.OPENROUTER_API_KEY;
-  res.json({
-    status: 'ok',
-    hasKey: !!key,
-    keyStart: key ? key.substring(0, 8) + '...' : 'MISSING',
-    keyLength: key ? key.length : 0,
-    envPort: process.env.PORT,
-    mongoConnected: mongoose.connection.readyState === 1
-  });
 });
 
 app.listen(PORT, () => {
