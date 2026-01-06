@@ -63,7 +63,7 @@ async function generateAIResponse(rating, reviewText) {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
-        "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
+        "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY ? process.env.OPENROUTER_API_KEY.trim() : ''}`,
         "Content-Type": "application/json",
         "HTTP-Referer": "https://feedbackloop-ai.netlify.app/", // Required by OpenRouter for ranking
         "X-Title": "FeedbackLoop AI" // Optional
