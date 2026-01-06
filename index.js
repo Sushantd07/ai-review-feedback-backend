@@ -70,7 +70,7 @@ async function generateAIResponse(rating, reviewText) {
         "X-Title": "FeedbackLoop AI" // Optional
       },
       body: JSON.stringify({
-        "model": "meta-llama/llama-3.1-8b-instruct",
+        "model": "google/gemini-2.0-flash-001",
         "messages": [
           {
             "role": "user",
@@ -141,6 +141,19 @@ app.get('/api/reviews', async (req, res) => {
   } catch (error) {
     res.status(500).json({ error: 'Server error' });
   }
+});
+
+// Temporary Debug Endpoint
+app.get('/api/debug-config', (req, res) => {
+  const key = process.env.OPENROUTER_API_KEY;
+  res.json({
+    status: 'ok',
+    hasKey: !!key,
+    keyStart: key ? key.substring(0, 8) + '...' : 'MISSING',
+    keyLength: key ? key.length : 0,
+    envPort: process.env.PORT,
+    mongoConnected: mongoose.connection.readyState === 1
+  });
 });
 
 app.listen(PORT, () => {
