@@ -45,6 +45,11 @@ const getCleanKey = () => {
 };
 
 async function generateAIResponse(rating, reviewText) {
+  console.log("OPENROUTER_API_KEY exists:", !!process.env.OPENROUTER_API_KEY);
+  console.log(
+    "OPENROUTER_API_KEY length:",
+    process.env.OPENROUTER_API_KEY ? process.env.OPENROUTER_API_KEY.length : "undefined"
+  );
   const apiKey = getCleanKey();
 
   if (!apiKey) {
