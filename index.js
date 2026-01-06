@@ -65,7 +65,7 @@ async function generateAIResponse(rating, reviewText) {
       headers: {
         "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY ? process.env.OPENROUTER_API_KEY.trim() : ''}`,
         "Content-Type": "application/json",
-        "HTTP-Referer": "https://feedbackloop-ai.netlify.app/", // Required by OpenRouter for ranking
+        "HTTP-Referer": "https://feedbackloop-ai.netlify.app", // Required by OpenRouter for ranking
         "X-Title": "FeedbackLoop AI" // Optional
       },
       body: JSON.stringify({
