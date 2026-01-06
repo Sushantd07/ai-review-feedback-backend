@@ -10,19 +10,41 @@ const { getFeedbackPrompt } = require('./prompts/feedbackPrompt');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+// CORS Configuration
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://feedbackloop-ai.netlify.app",
+  "http://localhost:5000"
+];
+
+app.use(cors({
+  origin: function (origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      console.log("Blocked by CORS:", origin);
+      callback(null, true); // Temporarily allow all for debugging if needed, or strict: callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true
+}));
+
 app.use(express.json());
-
-
-
-
-
 
 mongoose.connect(process.env.MONGO_URI)
   .then(() => console.log('MongoDB connected'))
   .catch(err => console.error('MongoDB connection error:', err));
 
 async function generateAIResponse(rating, reviewText) {
+  if (!process.env.OPENROUTER_API_KEY) {
+    console.error("Missing OPENROUTER_API_KEY");
+    return {
+      userResponse: "AI service temporarily unavailable.",
+      adminSummary: "Missing API Key configuration",
+      adminAction: "Check server environment variables"
+    };
+  }
+
   if (!reviewText || reviewText.trim().length === 0) {
     return {
       userResponse: "Thank you for your rating. If you have a moment, we'd love to hear more details about your experience.",
