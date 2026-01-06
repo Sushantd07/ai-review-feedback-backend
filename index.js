@@ -14,7 +14,8 @@ const PORT = process.env.PORT || 5000;
 const allowedOrigins = [
   "http://localhost:5173",
   "https://feedbackloop-ai.netlify.app",
-  "http://localhost:5000"
+  "http://localhost:5000",
+  "https://majestic-strudel-9d7023.netlify.app"
 ];
 
 app.use(cors({
