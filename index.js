@@ -25,7 +25,7 @@ app.use(cors({
       callback(null, true);
     } else {
       console.log("Blocked by CORS:", origin);
-      callback(null, true); // Temporarily allow all for debugging if needed, or strict: callback(new Error('Not allowed by CORS'));
+      callback(new Error('Not allowed by CORS'));
     }
   },
   credentials: true
@@ -45,11 +45,7 @@ const getCleanKey = () => {
 };
 
 async function generateAIResponse(rating, reviewText) {
-  console.log("OPENROUTER_API_KEY exists:", !!process.env.OPENROUTER_API_KEY);
-  console.log(
-    "OPENROUTER_API_KEY length:",
-    process.env.OPENROUTER_API_KEY ? process.env.OPENROUTER_API_KEY.length : "undefined"
-  );
+
   const apiKey = getCleanKey();
 
   if (!apiKey) {
@@ -82,7 +78,7 @@ async function generateAIResponse(rating, reviewText) {
         "X-Title": "FeedbackLoop AI"
       },
       body: JSON.stringify({
-        "model": "google/gemini-flash-1.5",
+        "model": "google/gemini-1.5-flash", // Corrected Model ID
         "messages": [
           {
             "role": "user",
@@ -95,6 +91,7 @@ async function generateAIResponse(rating, reviewText) {
 
     if (!response.ok) {
       const errorText = await response.text();
+
       console.error("OpenRouter Response Error:", response.status, errorText);
       throw new Error(`OpenRouter API refused request: ${response.status}`);
     }
@@ -155,21 +152,7 @@ app.get('/api/reviews', async (req, res) => {
   }
 });
 
-// Temporary Debug Endpoint (Updated)
-app.get('/api/debug-config', (req, res) => {
-  const rawKey = process.env.OPENROUTER_API_KEY;
-  const cleanKey = getCleanKey();
 
-  res.json({
-    status: 'ok',
-    hasKey: !!rawKey,
-    rawLength: rawKey ? rawKey.length : 0,
-    cleanLength: cleanKey ? cleanKey.length : 0,
-    firstCharRaw: rawKey ? rawKey[0] : 'N/A',
-    lastCharRaw: rawKey ? rawKey[rawKey.length - 1] : 'N/A',
-    isCleanDifferent: rawKey !== cleanKey // WILL BE TRUE IF QUOTES WERE REMOVED
-  });
-});
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
