@@ -78,7 +78,7 @@ async function generateAIResponse(rating, reviewText) {
         "X-Title": "FeedbackLoop AI"
       },
       body: JSON.stringify({
-        "model": "google/gemini-1.5-flash", // Corrected Model ID
+        "model": "meta-llama/llama-3.1-8b-instruct", // Corrected Model ID
         "messages": [
           {
             "role": "user",
